@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watch — Sideline Sports</title>
+  <meta name="description" content="Watch sports video playback in a theater-style TV app interface." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="watch-page theme-home" data-page="watch">
+  <header id="app-header"></header>
+
+  <main class="page-main">
+    <div class="watch-topbar">
+      <a href="index.html" class="back-btn" id="back-btn" aria-label="Go back">
+        <span class="back-btn-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </span>
+        <span id="back-label">Back</span>
+      </a>
+
+      <div class="watch-controls-row">
+        <a href="#" class="btn btn-secondary" id="prev-video-btn" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Previous</span>
+        </a>
+        <a href="#" class="btn btn-secondary" id="next-video-btn" style="display:none;">
+          <span>Next</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <button type="button" class="btn btn-secondary" id="cast-btn" style="display:none;" title="Cast to TV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8"/><path d="M2 16a5 5 0 0 1 4 4"/><line x1="2" x2="2.01" y1="20" y2="20"/></svg>
+          <span>Cast</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="player-fullscreen-btn" title="Fullscreen (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          <span>Fullscreen</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="player-shell" id="player-shell" aria-label="Video player"></div>
+
+    <section class="watch-details" aria-label="Video details">
+      <div class="watch-info">
+        <span class="watch-category-pill" id="watch-category-pill">Sports</span>
+        <h1 class="watch-title" id="watch-title">Loading video&hellip;</h1>
+        <div class="watch-meta" id="watch-meta"></div>
+        <p class="watch-description" id="watch-description" style="display:none;"></p>
+        <div class="watch-shortcuts" aria-label="Keyboard shortcuts">
+          <span class="kbd-hint"><kbd>Esc</kbd> Back</span>
+          <span class="kbd-hint"><kbd>Space</kbd> Play / Pause</span>
+          <span class="kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Seek 10s</span>
+          <span class="kbd-hint"><kbd>F</kbd> Fullscreen</span>
+          <span class="kbd-hint"><kbd>M</kbd> Mute</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="up-next-section" aria-labelledby="up-next-heading">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title" id="up-next-heading">Up Next</h2>
+          <p class="section-subtitle" id="up-next-subtitle">More videos in this category</p>
+        </div>
+      </div>
+      <div class="video-grid" id="up-next-grid"></div>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="data/videos.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/watch.js"></script>
+</body>
+</html>

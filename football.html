@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Football — Sideline Sports</title>
+  <meta name="description" content="Watch Football videos in a 4-column TV-ready grid." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="theme-football" data-page="football">
+  <header id="app-header"></header>
+
+  <main class="page-main">
+    <section class="hero hero-compact" aria-label="Football channel banner">
+      <img class="hero-bg" src="assets/football-banner.svg" alt="" aria-hidden="true" />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-content">
+        <span class="hero-eyebrow">Football Channel</span>
+        <h1 class="hero-title">Football</h1>
+        <p class="hero-desc">Drives, red-zone plays, practice tape, and Friday night highlights.</p>
+        <div class="hero-meta">
+          <span class="stat-pill" id="category-count-pill">0 Videos</span>
+          <span class="stat-pill">Folder: videos/football/</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="football-videos-heading">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title" id="football-videos-heading">Football Videos</h2>
+          <p class="section-subtitle" id="category-subtitle">4-column grid &bull; Select any thumbnail to watch</p>
+        </div>
+        <div class="section-actions" id="category-controls" style="display:none;">
+          <label for="search-input" class="sr-only">Search football videos</label>
+          <input type="search" id="search-input" class="toolbar-input" placeholder="Search football videos..." />
+          <label for="sort-select" class="sr-only">Sort videos</label>
+          <select id="sort-select" class="toolbar-select">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="title">Title (A&ndash;Z)</option>
+          </select>
+        </div>
+      </div>
+      <div id="preview-banner-host"></div>
+      <div class="video-grid" id="video-grid"></div>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="data/videos.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

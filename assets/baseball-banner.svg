@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06090f"/>
+      <stop offset="55%" stop-color="#111018"/>
+      <stop offset="100%" stop-color="#171109"/>
+    </linearGradient>
+    <radialGradient id="amberLight" cx="78%" cy="24%" r="48%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.42"/>
+      <stop offset="42%" stop-color="#f59e0b" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#06090f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="leftLight" cx="52%" cy="18%" r="34%">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#fef3c7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="turf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#122719"/>
+      <stop offset="100%" stop-color="#08110c"/>
+    </linearGradient>
+    <linearGradient id="dirt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6b3e1f"/>
+      <stop offset="50%" stop-color="#4e2c15"/>
+      <stop offset="100%" stop-color="#2b170b"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blurLg" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#amberLight)"/>
+  <rect width="1600" height="900" fill="url(#leftLight)"/>
+
+  <!-- Stadium light beams -->
+  <g opacity="0.55" filter="url(#blurLg)">
+    <polygon points="1240,80 1320,80 1560,720 820,720" fill="url(#beam)"/>
+    <polygon points="820,100 880,100 1180,680 560,680" fill="url(#beam)" opacity="0.55"/>
+  </g>
+
+  <!-- Stadium light tower grid dots -->
+  <g transform="translate(1205, 82)" fill="#fef3c7" opacity="0.9">
+    <rect x="0" y="0" width="14" height="10" rx="2"/>
+    <rect x="22" y="0" width="14" height="10" rx="2"/>
+    <rect x="44" y="0" width="14" height="10" rx="2"/>
+    <rect x="66" y="0" width="14" height="10" rx="2"/>
+    <rect x="0" y="18" width="14" height="10" rx="2"/>
+    <rect x="22" y="18" width="14" height="10" rx="2"/>
+    <rect x="44" y="18" width="14" height="10" rx="2"/>
+    <rect x="66" y="18" width="14" height="10" rx="2"/>
+  </g>
+
+  <!-- Outfield turf plane -->
+  <path d="M0,490 Q800,390 1600,480 L1600,900 L0,900 Z" fill="url(#turf)"/>
+
+  <!-- Outfield wall curve -->
+  <path d="M0,500 Q800,400 1600,490" fill="none" stroke="#f59e0b" stroke-opacity="0.3" stroke-width="4"/>
+
+  <!-- Subtle radial mowed turf lines -->
+  <g fill="#4ade80" opacity="0.06">
+    <polygon points="1080,820 560,445 680,432"/>
+    <polygon points="1080,820 820,422 950,418"/>
+    <polygon points="1080,820 1120,422 1260,432"/>
+    <polygon points="1080,820 1400,452 1560,475"/>
+  </g>
+
+  <!-- Baseball diamond dirt arc -->
+  <path d="M510,730 Q1075,455 1590,690 L1320,900 L760,900 Z" fill="url(#dirt)"/>
+
+  <!-- Grass infield diamond -->
+  <polygon points="1075,565 1350,695 1075,830 800,695" fill="#13331f"/>
+
+  <!-- Foul lines -->
+  <g stroke="#f8fafc" stroke-width="5" opacity="0.78">
+    <line x1="1075" y1="830" x2="430" y2="520"/>
+    <line x1="1075" y1="830" x2="1600" y2="580"/>
+  </g>
+
+  <!-- Base squares -->
+  <g fill="#f8fafc" opacity="0.92">
+    <polygon points="1075,553 1094,565 1075,577 1056,565"/>
+    <polygon points="1350,683 1370,695 1350,707 1330,695"/>
+    <polygon points="800,683 820,695 800,707 780,695"/>
+    <polygon points="1075,816 1092,824 1092,836 1075,846 1058,836 1058,824"/>
+  </g>
+
+  <!-- Pitcher's mound -->
+  <ellipse cx="1075" cy="695" rx="48" ry="20" fill="#6b3e1f"/>
+  <rect x="1061" y="690" width="28" height="6" rx="2" fill="#f8fafc" opacity="0.9"/>
+
+  <!-- Subtle baseball stitching emblem watermark -->
+  <g transform="translate(1240, 290) rotate(-18)" opacity="0.16" fill="none" stroke="#fbbf24">
+    <circle cx="0" cy="0" r="110" stroke-width="3"/>
+    <path d="M-74,-82 Q-18,0 -74,82" stroke-width="3" stroke-dasharray="10 8"/>
+    <path d="M74,-82 Q18,0 74,82" stroke-width="3" stroke-dasharray="10 8"/>
+  </g>
+
+  <!-- Left text readability vignette -->
+  <linearGradient id="vig" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#05080f" stop-opacity="0.76"/>
+    <stop offset="55%" stop-color="#05080f" stop-opacity="0.12"/>
+    <stop offset="100%" stop-color="#05080f" stop-opacity="0.32"/>
+  </linearGradient>
+  <rect width="1600" height="900" fill="url(#vig)"/>
+</svg>

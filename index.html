@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sideline Sports — Video Hub</title>
+  <meta name="description" content="Watch Golf, Baseball, and Football videos in a sleek TV-ready sports app." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="theme-home" data-page="home">
+  <header id="app-header"></header>
+
+  <main class="page-main">
+    <section class="hero" aria-label="Featured sports hub">
+      <img class="hero-bg" src="assets/home-banner.svg" alt="" aria-hidden="true" />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-content">
+        <span class="hero-eyebrow">Live &amp; On-Demand Library</span>
+        <h1 class="hero-title">Your Game.<br />Big Screen Ready.</h1>
+        <p class="hero-desc">
+          Browse highlights, practice film, and full game replays across Golf, Baseball, and Football — built for desktop viewing and TV casting.
+        </p>
+        <div class="hero-meta">
+          <a href="golf.html" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .84.91 1.36 1.63.93l11.02-6.86a1.08 1.08 0 0 0 0-1.86L9.63 4.21A1.09 1.09 0 0 0 8 5.14z"/></svg>
+            <span>Browse Sports</span>
+          </a>
+          <span class="stat-pill" id="home-total-pill">0 Videos Across 3 Sports</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="channels-section" aria-labelledby="channels-heading">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title" id="channels-heading">Sports Channels</h2>
+          <p class="section-subtitle">Choose a sport to open its 4-column video gallery</p>
+        </div>
+      </div>
+      <div class="channels-grid" id="channels-grid"></div>
+    </section>
+
+    <section aria-labelledby="recent-heading">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title" id="recent-heading">Recently Added</h2>
+          <p class="section-subtitle" id="recent-subtitle">Latest videos across all sports</p>
+        </div>
+      </div>
+      <div id="preview-banner-host"></div>
+      <div class="video-grid" id="recent-grid"></div>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="data/videos.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

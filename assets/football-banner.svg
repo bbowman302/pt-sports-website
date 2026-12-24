@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06080f"/>
+      <stop offset="50%" stop-color="#130d12"/>
+      <stop offset="100%" stop-color="#1c0f08"/>
+    </linearGradient>
+    <radialGradient id="orangeGlow" cx="76%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="#f97316" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#06080f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="horizonGlow" cx="56%" cy="54%" r="45%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#06080f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f281b"/>
+      <stop offset="100%" stop-color="#06100b"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffedd5" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blurLg" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#orangeGlow)"/>
+  <rect width="1600" height="900" fill="url(#horizonGlow)"/>
+
+  <!-- Stadium floodlight cones -->
+  <g opacity="0.58" filter="url(#blurLg)">
+    <polygon points="1000,70 1120,70 1480,680 650,680" fill="url(#beam)"/>
+    <polygon points="1310,120 1380,120 1600,660 1120,660" fill="url(#beam)" opacity="0.65"/>
+  </g>
+
+  <!-- Distant stadium upper deck arc -->
+  <path d="M0,455 Q800,320 1600,455 L1600,515 Q800,390 0,515 Z" fill="#0d1018" opacity="0.88"/>
+  <path d="M0,455 Q800,320 1600,455" fill="none" stroke="#fdba74" stroke-opacity="0.22" stroke-width="2"/>
+
+  <!-- Gridiron turf plane -->
+  <rect x="0" y="505" width="1600" height="395" fill="url(#field)"/>
+
+  <!-- Alternating yard turf bands -->
+  <g fill="#4ade80" opacity="0.055">
+    <polygon points="0,900 180,900 580,505 490,505"/>
+    <polygon points="360,900 560,900 760,505 660,505"/>
+    <polygon points="750,900 960,900 960,505 860,505"/>
+    <polygon points="1140,900 1350,900 1160,505 1060,505"/>
+    <polygon points="1510,900 1600,900 1340,505 1260,505"/>
+  </g>
+
+  <!-- Perspective yard lines -->
+  <g stroke="#f8fafc" stroke-opacity="0.62" stroke-width="3">
+    <line x1="200" y1="900" x2="600" y2="505"/>
+    <line x1="560" y1="900" x2="770" y2="505"/>
+    <line x1="940" y1="900" x2="940" y2="505"/>
+    <line x1="1320" y1="900" x2="1110" y2="505"/>
+  </g>
+
+  <!-- Hash marks -->
+  <g stroke="#f8fafc" stroke-opacity="0.32" stroke-width="2">
+    <line x1="240" y1="680" x2="1520" y2="680" stroke-dasharray="14 26"/>
+    <line x1="180" y1="760" x2="1580" y2="760" stroke-dasharray="18 32"/>
+  </g>
+
+  <!-- Goalpost silhouette in center-right -->
+  <g transform="translate(1160, 520)" stroke="#fb923c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.92">
+    <line x1="0" y1="0" x2="0" y2="-85"/>
+    <line x1="-100" y1="-85" x2="100" y2="-85"/>
+    <line x1="-100" y1="-85" x2="-100" y2="-285"/>
+    <line x1="100" y1="-85" x2="100" y2="-285"/>
+  </g>
+  <!-- Subtle goalpost glow -->
+  <g transform="translate(1160, 520)" stroke="#fed7aa" stroke-width="3" fill="none" opacity="0.6">
+    <line x1="-100" y1="-85" x2="-100" y2="-285"/>
+    <line x1="100" y1="-85" x2="100" y2="-285"/>
+  </g>
+
+  <!-- End zone orange accent strip -->
+  <polygon points="0,505 1600,505 1600,520 0,520" fill="#f97316" opacity="0.55"/>
+
+  <!-- Left readability vignette -->
+  <linearGradient id="vig" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#05080f" stop-opacity="0.78"/>
+    <stop offset="55%" stop-color="#05080f" stop-opacity="0.12"/>
+    <stop offset="100%" stop-color="#05080f" stop-opacity="0.34"/>
+  </linearGradient>
+  <rect width="1600" height="900" fill="url(#vig)"/>
+</svg>
