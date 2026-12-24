@@ -1,0 +1,12 @@
+# Keep Worker source, config, and local tooling out of public static assets
+worker/
+functions/
+wrangler.jsonc
+.assetsignore
+.git/
+.gitignore
+.freebuff/
+README.md
+update-videos.bat
+update-videos.ps1
+videos/

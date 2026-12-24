@@ -1,19 +1,19 @@
 /**
- * Cloudflare Pages Function — GET /api/videos
+ * Cloudflare Worker with Static Assets — /api/videos
  *
  * Reads videos directly from your bound R2 bucket (golf/, baseball/, football/)
  * so newly uploaded videos appear on the site automatically.
  *
- * Setup in Cloudflare Pages:
- *   Settings -> Bindings -> Add -> R2 bucket
- *     Variable name : VIDEOS_BUCKET
- *     R2 bucket     : (select your media.pt-sports.app bucket)
+ * All other routes are served directly from Cloudflare Static Assets.
+ *
+ * Required R2 binding (variable name):
+ *   VIDEOS_BUCKET  ->  your media.pt-sports.app R2 bucket
  *
  * Optional Environment Variable:
- *   MEDIA_BASE_URL  (defaults to "https://media.pt-sports.app")
+ *   MEDIA_BASE_URL (defaults to "https://media.pt-sports.app")
  *
- * If VIDEOS_BUCKET is not bound (or when running locally without Pages),
- * the site automatically falls back to data/videos.js.
+ * If VIDEOS_BUCKET is not bound (or when running locally without Wrangler),
+ * the frontend automatically falls back to data/videos.js.
  */
 
 const CATEGORIES = ["golf", "baseball", "football"];
@@ -86,8 +86,7 @@ function jsonResponse(payload, status = 200, cacheControl = "public, max-age=60,
   });
 }
 
-export async function onRequestGet(context) {
-  const { env } = context;
+async function handleVideosApi(env) {
   const bucket = env && env.VIDEOS_BUCKET;
 
   if (!bucket || typeof bucket.list !== "function") {
@@ -125,7 +124,6 @@ export async function onRequestGet(context) {
           const base = getBaseName(fileName).toLowerCase();
           const dir = key.slice(0, key.length - fileName.length).toLowerCase();
           thumbMap.set(`${dir}${base}`, key);
-          // Also index by basename for thumbnails inside <category>/thumbnails/
           if (dir === `${category}/thumbnails/`) {
             thumbMap.set(`__thumb__:${base}`, key);
           }
@@ -168,6 +166,7 @@ export async function onRequestGet(context) {
       videos
     });
   } catch (err) {
+    console.error(JSON.stringify({ event: "r2_list_failed", message: err && err.message ? err.message : String(err) }));
     return jsonResponse(
       {
         source: "error",
@@ -179,3 +178,29 @@ export async function onRequestGet(context) {
     );
   }
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/videos" && (request.method === "GET" || request.method === "HEAD")) {
+      const response = await handleVideosApi(env);
+      return request.method === "HEAD"
+        ? new Response(null, { status: response.status, headers: response.headers })
+        : response;
+    }
+
+    if (url.pathname === "/api/videos") {
+      return new Response("Method Not Allowed", {
+        status: 405,
+        headers: { Allow: "GET, HEAD" }
+      });
+    }
+
+    if (env && env.ASSETS && typeof env.ASSETS.fetch === "function") {
+      return env.ASSETS.fetch(request);
+    }
+
+    return new Response("Not Found", { status: 404 });
+  }
+};

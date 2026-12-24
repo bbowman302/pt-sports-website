@@ -1,0 +1,26 @@
+{
+  // Update "name" if your Worker in Cloudflare has a different name
+  "name": "pt-sports-website",
+  "compatibility_date": "2026-12-23",
+  "main": "./worker/index.js",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+  // Optional: once you know your exact R2 bucket name, you can declare it here
+  // (instead of only in the Cloudflare Dashboard) so deploys never clear it:
+  // ,
+  // "r2_buckets": [
+  //   {
+  //     "binding": "VIDEOS_BUCKET",
+  //     "bucket_name": "YOUR_BUCKET_NAME"
+  //   }
+  // ]
+}
