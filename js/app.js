@@ -456,7 +456,7 @@
     if (!host) return;
     host.className = "app-footer";
     host.innerHTML =
-      '<span>Sideline Sports &mdash; Drop videos into <code>videos/</code> and run <code>update-videos.bat</code></span>' +
+      '<span>Sideline Sports</span>' +
       '<div class="footer-links">' +
         '<a href="index.html">Home</a>' +
         '<a href="golf.html">Golf</a>' +
