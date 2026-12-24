@@ -156,10 +156,15 @@
     } catch (_) {}
   }
 
-  function getRealVideos() {
-    const lib = window.SPORTS_LIBRARY;
-    if (!lib || !Array.isArray(lib.videos)) return [];
-    return lib.videos.filter(function (v) {
+  const LIVE_CACHE_KEY = "sideline_r2_videos_v1";
+  const LIVE_CACHE_TTL_MS = 60 * 1000;
+  let activeVideosOverride = null;
+  let librarySource = "manifest";
+  let libraryPromise = null;
+
+  function normalizeVideoList(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (v) {
       return v && v.src && v.category && SPORTS[String(v.category).toLowerCase()];
     }).map(function (v, idx) {
       const cat = String(v.category).toLowerCase();
@@ -175,6 +180,141 @@
         isSample: false
       };
     });
+  }
+
+  function getManifestVideos() {
+    const lib = window.SPORTS_LIBRARY;
+    if (!lib || !Array.isArray(lib.videos)) return [];
+    return normalizeVideoList(lib.videos);
+  }
+
+  function fileKeyFromSrc(src) {
+    if (!src) return "";
+    try {
+      const clean = String(src).split("?")[0].split("#")[0];
+      return decodeURIComponent(clean.split("/").pop() || "").toLowerCase();
+    } catch (_) {
+      return String(src).split("/").pop().toLowerCase();
+    }
+  }
+
+  function mergeWithManifest(r2Videos) {
+    const manifest = getManifestVideos();
+    const byId = {};
+    const byFile = {};
+    manifest.forEach(function (v) {
+      byId[v.id] = v;
+      const f = fileKeyFromSrc(v.src);
+      if (f) byFile[v.category + "/" + f] = v;
+    });
+
+    return r2Videos.map(function (rv) {
+      const override = byId[rv.id] || byFile[rv.category + "/" + fileKeyFromSrc(rv.src)];
+      if (!override) return rv;
+      return {
+        id: rv.id,
+        category: rv.category,
+        title: override.title || rv.title,
+        src: rv.src,
+        // Prefer local Pages thumbnail if explicitly configured in data/videos.js
+        thumbnail: override.thumbnail || rv.thumbnail || "",
+        date: rv.date || override.date || "",
+        duration: override.duration || rv.duration || "",
+        description: override.description || rv.description || "",
+        isSample: false
+      };
+    });
+  }
+
+  function readCachedR2Videos() {
+    try {
+      const raw = sessionStorage.getItem(LIVE_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.videos) || !parsed.ts) return null;
+      if (Date.now() - parsed.ts > LIVE_CACHE_TTL_MS) return null;
+      return normalizeVideoList(parsed.videos);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeCachedR2Videos(videos) {
+    try {
+      sessionStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ ts: Date.now(), videos: videos }));
+    } catch (_) {}
+  }
+
+  function signatureOf(list) {
+    return list.map(function (v) {
+      return v.id + "|" + v.src + "|" + v.thumbnail + "|" + v.title;
+    }).join("||");
+  }
+
+  function loadLibrary() {
+    if (libraryPromise) return libraryPromise;
+
+    // Live /api/videos endpoint only works when served over HTTP(S) (e.g. Cloudflare Pages)
+    if (!/^https?:$/i.test(window.location.protocol)) {
+      libraryPromise = Promise.resolve({ source: "manifest", videos: getManifestVideos(), changed: false });
+      return libraryPromise;
+    }
+
+    const cached = readCachedR2Videos();
+    if (cached && cached.length > 0) {
+      const prevSig = signatureOf(getRealVideos());
+      activeVideosOverride = mergeWithManifest(cached);
+      librarySource = "r2";
+      libraryPromise = Promise.resolve({
+        source: "r2",
+        videos: activeVideosOverride,
+        changed: signatureOf(activeVideosOverride) !== prevSig
+      });
+      return libraryPromise;
+    }
+
+    libraryPromise = fetch("api/videos", {
+      headers: { Accept: "application/json" }
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("API unavailable (" + res.status + ")");
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || data.source !== "r2" || !Array.isArray(data.videos)) {
+          throw new Error("Fallback to manifest");
+        }
+        const normalized = normalizeVideoList(data.videos);
+        if (normalized.length === 0) {
+          return { source: "manifest", videos: getManifestVideos(), changed: false };
+        }
+        writeCachedR2Videos(normalized);
+        const prevSig = signatureOf(getRealVideos());
+        activeVideosOverride = mergeWithManifest(normalized);
+        librarySource = "r2";
+        return {
+          source: "r2",
+          videos: activeVideosOverride,
+          changed: signatureOf(activeVideosOverride) !== prevSig
+        };
+      })
+      .catch(function () {
+        // Silent fallback to data/videos.js (e.g., local server or R2 binding not set yet)
+        return { source: "manifest", videos: getManifestVideos(), changed: false };
+      });
+
+    return libraryPromise;
+  }
+
+  function getRealVideos() {
+    if (activeVideosOverride && activeVideosOverride.length > 0) {
+      return activeVideosOverride.slice();
+    }
+    return getManifestVideos();
+  }
+
+  function getLibrarySource() {
+    return librarySource;
   }
 
   function getAllVideos(options) {
@@ -618,6 +758,9 @@
     }
 
     paint();
+    loadLibrary().then(function (result) {
+      if (result && result.changed) paint();
+    });
   }
 
   function initCategoryPage(category) {
@@ -729,6 +872,9 @@
     }
 
     paint();
+    loadLibrary().then(function (result) {
+      if (result && result.changed) paint();
+    });
   }
 
   /* -------------------- Expose API -------------------- */
@@ -745,6 +891,9 @@
     formatDate: formatDate,
     isPreviewEnabled: isPreviewEnabled,
     getRealVideos: getRealVideos,
+    getManifestVideos: getManifestVideos,
+    getLibrarySource: getLibrarySource,
+    loadLibrary: loadLibrary,
     getAllVideos: getAllVideos,
     getCategoryVideos: getCategoryVideos,
     sortVideos: sortVideos,

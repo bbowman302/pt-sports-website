@@ -1,0 +1,12 @@
+# Keep large video files out of GitHub & Cloudflare Pages
+videos/
+*.mp4
+*.webm
+*.mov
+*.m4v
+*.ogg
+
+# Local editor/tool files
+.freebuff/
+Thumbs.db
+.DS_Store

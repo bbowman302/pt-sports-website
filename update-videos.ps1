@@ -1,9 +1,18 @@
-# Scans videos/golf, videos/baseball, and videos/football and regenerates data/videos.js
-# Works on Windows PowerShell 5.1+ with zero extra installs.
+﻿# Scans ../videos/ (outside the repo) — or ./videos/ if present inside — for golf, baseball, and football
+# and regenerates data/videos.js. Works on Windows PowerShell 5.1+ with zero extra installs.
 
 $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ParentVideosDir = Join-Path (Split-Path -Parent $Root) "videos"
+$LocalVideosDir = Join-Path $Root "videos"
+
+if (Test-Path $ParentVideosDir) {
+    $VideosRoot = $ParentVideosDir
+} else {
+    $VideosRoot = $LocalVideosDir
+}
+
 $Categories = @("golf", "baseball", "football")
 $VideoExts = @(".mp4", ".webm", ".mov", ".m4v", ".ogg")
 $ThumbExts = @(".jpg", ".jpeg", ".png", ".webp")
@@ -33,7 +42,13 @@ function ConvertTo-Slug {
     return $slug.Trim('-')
 }
 
-function Get-RelativePath {
+function Get-RelativeVideoPath {
+    param([string]$FullPath)
+    $rel = $FullPath.Substring($VideosRoot.Length).TrimStart('\', '/')
+    return ("videos/" + ($rel -replace '\\', '/'))
+}
+
+function Get-RepoRelativePath {
     param([string]$FullPath)
     $rel = $FullPath.Substring($Root.Length).TrimStart('\', '/')
     return ($rel -replace '\\', '/')
@@ -41,36 +56,51 @@ function Get-RelativePath {
 
 $entries = @()
 
+Write-Host "Scanning videos folder: $VideosRoot" -ForegroundColor Cyan
+
 foreach ($cat in $Categories) {
-    $catDir = Join-Path (Join-Path $Root "videos") $cat
+    $catDir = Join-Path $VideosRoot $cat
     if (-not (Test-Path $catDir)) {
-        New-Item -ItemType Directory -Path $catDir -Force | Out-Null
         continue
     }
 
     $files = Get-ChildItem -Path $catDir -File -Recurse | Where-Object {
-        $VideoExts -contains $_.Extension.ToLowerInvariant()
+        (-not $_.Name.StartsWith('.')) -and ($VideoExts -contains $_.Extension.ToLowerInvariant())
     } | Sort-Object -Property LastWriteTime -Descending
 
     foreach ($file in $files) {
         $baseName = [System.IO.Path]::GetFileNameWithoutExtension($file.Name)
         $thumbRel = ""
 
-        # Look for matching thumbnail next to the video or in a thumbnails/ subfolder
-        $searchDirs = @($file.DirectoryName, (Join-Path $catDir "thumbnails"))
-        foreach ($dir in $searchDirs) {
-            if (-not (Test-Path $dir)) { continue }
+        # 1. Prefer thumbnails stored inside the repo (thumbnails/<sport>/<name>.jpg) for Cloudflare Pages
+        $repoThumbDir = Join-Path (Join-Path $Root "thumbnails") $cat
+        if (Test-Path $repoThumbDir) {
             foreach ($ext in $ThumbExts) {
-                $candidate = Join-Path $dir ($baseName + $ext)
+                $candidate = Join-Path $repoThumbDir ($baseName + $ext)
                 if (Test-Path $candidate) {
-                    $thumbRel = Get-RelativePath $candidate
+                    $thumbRel = Get-RepoRelativePath $candidate
                     break
                 }
             }
-            if ($thumbRel) { break }
         }
 
-        $relVideo = Get-RelativePath $file.FullName
+        # 2. Otherwise check next to the video or in its thumbnails/ subfolder
+        if (-not $thumbRel) {
+            $searchDirs = @($file.DirectoryName, (Join-Path $catDir "thumbnails"))
+            foreach ($dir in $searchDirs) {
+                if (-not (Test-Path $dir)) { continue }
+                foreach ($ext in $ThumbExts) {
+                    $candidate = Join-Path $dir ($baseName + $ext)
+                    if (Test-Path $candidate) {
+                        $thumbRel = Get-RelativeVideoPath $candidate
+                        break
+                    }
+                }
+                if ($thumbRel) { break }
+            }
+        }
+
+        $relVideo = Get-RelativeVideoPath $file.FullName
         $idSlug = ConvertTo-Slug ($cat + "-" + $baseName)
         if (-not $idSlug) { $idSlug = $cat + "-video" }
 

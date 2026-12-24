@@ -89,6 +89,16 @@
       };
     }
 
+    // If this video isn't in data/videos.js yet (e.g., newly uploaded to R2),
+    // wait for the live /api/videos response before showing "Video Not Found".
+    if (!video && videoId && typeof app.loadLibrary === "function" && !window.__sidelineWatchRetried) {
+      window.__sidelineWatchRetried = true;
+      app.loadLibrary().then(function () {
+        initWatchPage();
+      });
+      return;
+    }
+
     const backTarget = resolveBackTarget(fromParam, video);
     const activeSport = video && app.SPORTS[video.category] ? video.category : "home";
 
@@ -166,8 +176,8 @@
       : app.sortVideos(realVideos.filter(function (v) { return v.category === video.category; }), "newest");
 
     const currentIdx = queueSource.findIndex(function (v) { return v.id === video.id; });
-    const prevVideo = currentIdx > 0 ? queueSource[currentIdx - 1] : null;
-    const nextVideo = currentIdx >= 0 && currentIdx < queueSource.length - 1 ? queueSource[currentIdx + 1] : null;
+    let prevVideo = currentIdx > 0 ? queueSource[currentIdx - 1] : null;
+    let nextVideo = currentIdx >= 0 && currentIdx < queueSource.length - 1 ? queueSource[currentIdx + 1] : null;
 
     if (prevBtn) {
       if (prevVideo) {
@@ -340,26 +350,66 @@
       }
     });
 
-    // Render "Up Next" 4-column shelf
-    if (upNextGrid) {
-      const others = queueSource.filter(function (v) { return v.id !== video.id; });
-      upNextGrid.innerHTML = "";
+    function renderQueue(sourceList) {
+      const q = video.isSample
+        ? app.SAMPLE_VIDEOS.filter(function (v) { return v.category === video.category; })
+        : app.sortVideos(sourceList.filter(function (v) { return v.category === video.category; }), "newest");
 
-      if (others.length === 0) {
-        const section = document.getElementById("up-next-section");
-        if (section) section.style.display = "none";
-      } else {
-        if (upNextSubtitle) {
-          upNextSubtitle.textContent = "More from " + sport.name;
+      const cIdx = q.findIndex(function (v) { return v.id === video.id; });
+      const prevV = cIdx > 0 ? q[cIdx - 1] : null;
+      const nextV = cIdx >= 0 && cIdx < q.length - 1 ? q[cIdx + 1] : null;
+
+      if (prevBtn) {
+        if (prevV) {
+          prevBtn.href = app.buildWatchUrl(prevV, fromParam || sport.page);
+          prevBtn.style.display = "inline-flex";
+        } else {
+          prevBtn.style.display = "none";
         }
-        others.slice(0, 8).forEach(function (v) {
-          upNextGrid.appendChild(app.createVideoCard(v, {
-            showSportBadge: false,
-            showSportMeta: false,
-            fromPage: fromParam || sport.page
-          }));
-        });
       }
+
+      if (nextBtn) {
+        if (nextV) {
+          nextBtn.href = app.buildWatchUrl(nextV, fromParam || sport.page);
+          nextBtn.style.display = "inline-flex";
+        } else {
+          nextBtn.style.display = "none";
+        }
+      }
+
+      if (upNextGrid) {
+        const others = q.filter(function (v) { return v.id !== video.id; });
+        const section = document.getElementById("up-next-section");
+        upNextGrid.innerHTML = "";
+        if (others.length === 0) {
+          if (section) section.style.display = "none";
+        } else {
+          if (section) section.style.display = "";
+          if (upNextSubtitle) {
+            upNextSubtitle.textContent = "More from " + sport.name;
+          }
+          others.slice(0, 8).forEach(function (v) {
+            upNextGrid.appendChild(app.createVideoCard(v, {
+              showSportBadge: false,
+              showSportMeta: false,
+              fromPage: fromParam || sport.page
+            }));
+          });
+        }
+      }
+      return { prevVideo: prevV, nextVideo: nextV };
+    }
+
+    // Render "Up Next" 4-column shelf immediately, then refresh if live R2 has updates
+    renderQueue(realVideos);
+    if (typeof app.loadLibrary === "function") {
+      app.loadLibrary().then(function (result) {
+        if (result && result.changed) {
+          const updatedQueue = renderQueue(app.getRealVideos());
+          prevVideo = updatedQueue.prevVideo;
+          nextVideo = updatedQueue.nextVideo;
+        }
+      });
     }
   }
 
